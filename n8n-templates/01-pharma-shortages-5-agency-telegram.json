@@ -3,15 +3,27 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Cranii 5-Agency Pharma Shortages Monitor\n1. Set your **Apify API Token** in n8n Credentials (or replace `$env.APIFY_TOKEN` via HTTP Header Auth).\n2. Edit `searchTerm` (e.g., `insulin`, `morphine`, `paclitaxel`) in the **Query Cranii Safety Radar** node.\n3. Connect your **Telegram** credential and set `chatId`.\n\nDocs: https://cranii.app/actors/pharma-safety-shortages-radar/",
-        "height": 220,
-        "width": 360
+        "content": "## Cranii 5-Agency Pharma Shortages & Safety Monitor\n\nThis automated workflow queries five official regulatory authorities in a single normalized API call using Cranii's hosted Apify Actor, filters out empty results, formats a clean human-readable digest, and sends it to Telegram every morning.\n\n### Sources Included\n- **US FDA:** Drug shortages, drug enforcement recalls, and medical device recalls.\n- **EU EMA:** Centralized European Union medicine shortages JSON report.\n- **UK MHRA:** Medical safety alerts and Drug Safety Updates.\n- **Health Canada:** Live recalls and safety advisories RSS feed.\n- **Spain AEMPS (CIMA):** Active supply shortage notices.\n\n### How to Set Up\n1. Create a free or paid **Apify** account and copy your API token.\n2. In **Query Cranii Safety Radar**, attach an **HTTP Bearer Auth** credential with your Apify token.\n3. Update `searchTerm` (for example `insulin`, `morphine`, `paclitaxel`, or leave empty for the latest alerts across all five agencies) and adjust `maxResultsPerFeed`.\n4. Connect your **Telegram Bot** credential in **Send Telegram Digest** and replace `YOUR_TELEGRAM_CHAT_ID` with your personal or channel chat ID.\n5. Run manually once to verify the output format, then activate the daily schedule trigger.\n\n### Cost & Safety Notes\nPay-Per-Event billing charges `$0.0015` per returned alert and `$0.00` when a query matches zero alerts. Data is informational only and links directly to each official agency notice. Documentation: https://cranii.app/actors/pharma-safety-shortages-radar/",
+        "height": 420,
+        "width": 440
       },
       "id": "sticky-setup",
-      "name": "Setup Notes",
+      "name": "Setup & Configuration Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [160, 140]
+      "position": [120, 40]
+    },
+    {
+      "parameters": {
+        "content": "## Filtering & Customizing Alerts\nThe **Has Alerts?** IF node prevents empty Telegram notifications on quiet days. To monitor multiple drugs, duplicate the request body or pass a list of keywords into the HTTP Request node. You can also swap **Send Telegram Digest** for Slack, Email, Discord, or Notion without changing the upstream parser. Repo & MCP configs: https://github.com/sebastgm35010/cranii-health-mcp",
+        "height": 190,
+        "width": 360
+      },
+      "id": "sticky-notes-2",
+      "name": "Customization Tips",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [600, 120]
     },
     {
       "parameters": {
@@ -23,7 +35,7 @@
       "name": "Daily 08:00 Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [180, 420]
+      "position": [180, 500]
     },
     {
       "parameters": {
@@ -40,17 +52,38 @@
       "name": "Query Cranii Safety Radar",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [440, 420]
+      "position": [440, 500]
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst lines = items.slice(0, 10).map(r => `• [${r.agency || r.feedType}] ${r.title || r.product || 'Alert'} — ${r.severityOrStatus || ''}\\n  ${r.sourceUrl || ''}`);\nreturn [{ json: { text: `Cranii Pharma Safety Radar (${items.length} alerts)\\n\\n` + lines.join('\\n\\n') } }];"
+        "conditions": {
+          "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "non-empty-check",
+              "leftValue": "={{ $json.agency || $json.feedType || '' }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-has-alerts",
+      "name": "Has Valid Alerts?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst lines = items.slice(0, 10).map(r => `• [${r.agency || r.feedType}] ${r.title || r.product || 'Alert'} — ${r.severityOrStatus || ''}\\n  ${r.sourceUrl || ''}`);\nreturn [{ json: { count: items.length, text: `Cranii Pharma Safety Radar (${items.length} alerts)\\n\\n` + lines.join('\\n\\n') } }];"
       },
       "id": "code-format",
       "name": "Format Alert Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [700, 420]
+      "position": [920, 480]
     },
     {
       "parameters": {
@@ -62,12 +95,13 @@
       "name": "Send Telegram Digest",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
-      "position": [960, 420]
+      "position": [1160, 480]
     }
   ],
   "connections": {
     "Daily 08:00 Schedule": { "main": [[{ "node": "Query Cranii Safety Radar", "type": "main", "index": 0 }]] },
-    "Query Cranii Safety Radar": { "main": [[{ "node": "Format Alert Digest", "type": "main", "index": 0 }]] },
+    "Query Cranii Safety Radar": { "main": [[{ "node": "Has Valid Alerts?", "type": "main", "index": 0 }]] },
+    "Has Valid Alerts?": { "main": [[{ "node": "Format Alert Digest", "type": "main", "index": 0 }], []] },
     "Format Alert Digest": { "main": [[{ "node": "Send Telegram Digest", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1" },

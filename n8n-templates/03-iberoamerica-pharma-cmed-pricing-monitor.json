@@ -3,15 +3,27 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Ibero-America Pharma Registry & CMED Pricing\n1. Attach your **Apify Bearer Token** to the HTTP Request node.\n2. Edit `searchTerm` (e.g., `metformina`, `losartan`, `insulina`).\n3. Normalizes Colombia INVIMA, Brazil ANVISA + CMED ceiling prices (`PF 0%`, `PMC 0%`), Spain AEMPS CIMA, and Peru institutional data.\n\nZero WHOCC ATC/DDD · Zero PII.\nDocs: https://cranii.app/actors/latam-pharma-regulatory-api/",
-        "height": 220,
-        "width": 380
+        "content": "## Ibero-America Pharma Registry & BR CMED Pricing Monitor\n\nThis workflow compares pharmaceutical registrations, expiration status, shortage flags, and official Brazilian regulated ceiling prices across **four countries and seven public feeds** in a single normalized CSV export.\n\n### Official Feeds Included\n- **Colombia (INVIMA):** Active (`159k+`), in-renewal, and expired (`153k+`) CUM registries.\n- **Brazil (ANVISA & CMED):** Open medicine registry plus official ceiling prices (`PF 0%`, `PMC 0%`, BRL, `EAN-13`).\n- **Spain (AEMPS CIMA):** Commercialized reference registrations, Rx/generic/orphan flags, and shortage flag.\n- **Peru (SUSALUD & CENARES):** Anonymized institutional demand (`k >= 10`, zero PII).\n\n### How to Set Up\n1. Attach an **HTTP Bearer Auth** credential with your Apify token on **Search CO BR ES PE Registries**.\n2. Edit `searchTerm` (for example `metformina`, `losartan`, `insulina`, or `omeprazol`) and optionally filter `sources`.\n3. Execute manually to flatten all rows, sort them by country and status, and export a ready-to-open **CSV spreadsheet**.\n\n### Compliance Notes\nZero `WHOCC ATC/DDD` codes are redistributed (stripped at parse time) and zero PII is included. Verify final regulatory filings directly with each national authority. Docs: https://cranii.app/actors/latam-pharma-regulatory-api/",
+        "height": 420,
+        "width": 440
       },
       "id": "sticky-latam",
-      "name": "Setup Notes",
+      "name": "Setup & Feeds Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [160, 140]
+      "position": [120, 40]
+    },
+    {
+      "parameters": {
+        "content": "## Automating & Connecting Sheets\nReplace **Run Manually** with a **Schedule Trigger** for weekly market-access tracking, or connect **Google Sheets / Airtable** after **Sort by Country & Status** to maintain a live cross-country molecule tracker. Starter repo & MCP configs: https://github.com/sebastgm35010/cranii-health-mcp",
+        "height": 180,
+        "width": 360
+      },
+      "id": "sticky-latam-2",
+      "name": "Scheduling & Sheets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [600, 120]
     },
     {
       "parameters": {},
@@ -19,7 +31,7 @@
       "name": "Run Manually",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [180, 420]
+      "position": [180, 500]
     },
     {
       "parameters": {
@@ -36,22 +48,52 @@
       "name": "Search CO BR ES PE Registries",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [440, 420]
+      "position": [440, 500]
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().map(({ json: r }) => ({ json: {\n  country: r.country,\n  agency: r.agency,\n  feed: r.sourceFeed,\n  code: r.registrationOrCode,\n  product: r.productName,\n  activeIngredient: r.activeIngredient,\n  status: r.status,\n  summary: r.summary,\n  sourceUrl: r.sourceUrl\n}}));"
+        "jsCode": "return $input.all().map(({ json: r }) => ({ json: {\n  country: r.country || '',\n  agency: r.agency || '',\n  feed: r.sourceFeed || '',\n  code: r.registrationOrCode || '',\n  product: r.productName || '',\n  activeIngredient: r.activeIngredient || '',\n  status: r.status || '',\n  summary: r.summary || '',\n  sourceUrl: r.sourceUrl || ''\n}}));"
       },
       "id": "code-flat",
-      "name": "Flatten for Sheets / CSV",
+      "name": "Flatten Regulatory Records",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [700, 420]
+      "position": [680, 500]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            { "fieldName": "country", "order": "ascending" },
+            { "fieldName": "status", "order": "ascending" }
+          ]
+        }
+      },
+      "id": "sort-records",
+      "name": "Sort by Country & Status",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [920, 500]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "cranii-iberoamerica-pharma.csv"
+        }
+      },
+      "id": "export-csv",
+      "name": "Export CSV Report",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [1160, 500]
     }
   ],
   "connections": {
     "Run Manually": { "main": [[{ "node": "Search CO BR ES PE Registries", "type": "main", "index": 0 }]] },
-    "Search CO BR ES PE Registries": { "main": [[{ "node": "Flatten for Sheets / CSV", "type": "main", "index": 0 }]] }
+    "Search CO BR ES PE Registries": { "main": [[{ "node": "Flatten Regulatory Records", "type": "main", "index": 0 }]] },
+    "Flatten Regulatory Records": { "main": [[{ "node": "Sort by Country & Status", "type": "main", "index": 0 }]] },
+    "Sort by Country & Status": { "main": [[{ "node": "Export CSV Report", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1" },
   "meta": { "templateCredsSetupCompleted": false }
