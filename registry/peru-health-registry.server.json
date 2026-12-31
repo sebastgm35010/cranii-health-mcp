@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "app.cranii/peru-health-registry",
+  "title": "Cranii Peru Open-Health Full Registry & Diff API",
+  "description": "Query 36,388 RENIPRESS IPRESS, 1,727 diffs, TEDEF k>=10, and 34,130 CENARES rows (zero PII).",
+  "websiteUrl": "https://cranii.app/actors/peru-health-registry-diff/",
+  "repository": {
+    "url": "https://github.com/sebastgm35010/cranii-health-mcp",
+    "source": "github"
+  },
+  "version": "0.2.1",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://cranii--peru-health-registry-diff.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify Bearer token: Bearer <APIFY_TOKEN>",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

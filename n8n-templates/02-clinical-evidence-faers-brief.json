@@ -1,0 +1,67 @@
+{
+  "name": "Cranii — Clinical Guidelines, EU CTIS, RxNorm & FAERS Brief",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Cranii Clinical Evidence & Safety Brief\n1. Attach your **Apify Bearer Token** to the HTTP Request node.\n2. Open the Form Trigger URL and enter a clinical topic (e.g., `hypertension`) plus optional drug name (`metformin`).\n3. Returns deduplicated Europe PMC/PubMed reviews, US/EU trials, RxNorm `RxCUI`, openFDA label warnings, and top 10 FAERS reactions.\n\nDocs: https://cranii.app/actors/clinical-guidelines-mcp/",
+        "height": 220,
+        "width": 380
+      },
+      "id": "sticky-clinical",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 140]
+    },
+    {
+      "parameters": {
+        "formTitle": "Cranii Clinical Evidence Brief",
+        "formDescription": "Enter a clinical condition and optional drug name to triangulate 8 official sources.",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Condition", "placeholder": "hypertension", "requiredField": true },
+            { "fieldLabel": "Drug Name", "placeholder": "metformin", "requiredField": false }
+          ]
+        }
+      },
+      "id": "form-trigger",
+      "name": "Clinical Query Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.1,
+      "position": [180, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/cranii~global-clinical-guidelines-triangulator/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"{{ $json.Condition }}\",\n  \"drugName\": \"{{ $json['Drug Name'] || '' }}\",\n  \"maxGuidelines\": 5,\n  \"maxTrials\": 5,\n  \"includeEuCtis\": true,\n  \"includeRxNorm\": true,\n  \"includeOpenFdaLabel\": true,\n  \"includeOpenFdaRecalls\": true,\n  \"includeOpenFdaFaers\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "http-cranii-clinical",
+      "name": "Triangulate 8 Official Sources",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst sections = {};\nfor (const r of rows) {\n  const key = r.recordType || r.source || 'OTHER';\n  if (!sections[key]) sections[key] = [];\n  sections[key].push(`- **${r.title || r.id}** (${r.source || ''})${r.sourceUrl ? ' — ' + r.sourceUrl : ''}`);\n}\nconst md = Object.entries(sections).map(([k, v]) => `### ${k}\\n${v.slice(0, 6).join('\\n')}`).join('\\n\\n');\nreturn [{ json: { totalRecords: rows.length, markdown: md + '\\n\\n_Informational reference only — not medical advice._' } }];"
+      },
+      "id": "code-md",
+      "name": "Build Markdown Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 420]
+    }
+  ],
+  "connections": {
+    "Clinical Query Form": { "main": [[{ "node": "Triangulate 8 Official Sources", "type": "main", "index": 0 }]] },
+    "Triangulate 8 Official Sources": { "main": [[{ "node": "Build Markdown Brief", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "app.cranii/pharma-safety-radar",
+  "title": "Cranii 5-Agency Drug Shortages & Safety Radar",
+  "description": "Normalized alerts across US FDA, EU EMA, UK MHRA, Health Canada live RSS, and Spain AEMPS.",
+  "websiteUrl": "https://cranii.app/actors/pharma-safety-shortages-radar/",
+  "repository": {
+    "url": "https://github.com/sebastgm35010/cranii-health-mcp",
+    "source": "github"
+  },
+  "version": "0.2.1",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://cranii--global-pharma-safety-shortages-radar.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify Bearer token: Bearer <APIFY_TOKEN>",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

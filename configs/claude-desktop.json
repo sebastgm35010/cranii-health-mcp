@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "cranii-clinical-guidelines": {
+      "type": "http",
+      "url": "https://cranii--global-clinical-guidelines-triangulator.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    },
+    "cranii-pharma-safety-radar": {
+      "type": "http",
+      "url": "https://cranii--global-pharma-safety-shortages-radar.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    },
+    "cranii-iberoamerica-pharma": {
+      "type": "http",
+      "url": "https://cranii--latam-pharma-regulatory-unified.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    },
+    "cranii-peru-health-registry": {
+      "type": "http",
+      "url": "https://cranii--peru-health-registry-diff.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    }
+  }
+}

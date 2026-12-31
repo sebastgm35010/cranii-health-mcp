@@ -1,0 +1,75 @@
+{
+  "name": "Cranii — 5-Agency Pharma Shortages & Safety Radar to Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Cranii 5-Agency Pharma Shortages Monitor\n1. Set your **Apify API Token** in n8n Credentials (or replace `$env.APIFY_TOKEN` via HTTP Header Auth).\n2. Edit `searchTerm` (e.g., `insulin`, `morphine`, `paclitaxel`) in the **Query Cranii Safety Radar** node.\n3. Connect your **Telegram** credential and set `chatId`.\n\nDocs: https://cranii.app/actors/pharma-safety-shortages-radar/",
+        "height": 220,
+        "width": 360
+      },
+      "id": "sticky-setup",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 140]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "triggerAtHour": 8 }]
+        }
+      },
+      "id": "trigger-daily",
+      "name": "Daily 08:00 Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/cranii~global-pharma-safety-shortages-radar/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"searchTerm\": \"insulin\",\n  \"feeds\": [\n    \"US_FDA_SHORTAGES\",\n    \"EU_EMA_SHORTAGES\",\n    \"UK_MHRA_DSU\",\n    \"CA_HEALTH_CANADA_RECALLS\",\n    \"ES_AEMPS_SHORTAGES\"\n  ],\n  \"maxResultsPerFeed\": 5\n}",
+        "options": { "timeout": 90000 }
+      },
+      "id": "http-cranii-radar",
+      "name": "Query Cranii Safety Radar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst lines = items.slice(0, 10).map(r => `• [${r.agency || r.feedType}] ${r.title || r.product || 'Alert'} — ${r.severityOrStatus || ''}\\n  ${r.sourceUrl || ''}`);\nreturn [{ json: { text: `Cranii Pharma Safety Radar (${items.length} alerts)\\n\\n` + lines.join('\\n\\n') } }];"
+      },
+      "id": "code-format",
+      "name": "Format Alert Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 420]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.text }}",
+        "additionalFields": { "disable_web_page_preview": true }
+      },
+      "id": "telegram-send",
+      "name": "Send Telegram Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [960, 420]
+    }
+  ],
+  "connections": {
+    "Daily 08:00 Schedule": { "main": [[{ "node": "Query Cranii Safety Radar", "type": "main", "index": 0 }]] },
+    "Query Cranii Safety Radar": { "main": [[{ "node": "Format Alert Digest", "type": "main", "index": 0 }]] },
+    "Format Alert Digest": { "main": [[{ "node": "Send Telegram Digest", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}

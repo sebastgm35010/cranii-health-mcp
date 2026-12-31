@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "cranii-clinical-guidelines": {
+      "url": "https://cranii--global-clinical-guidelines-triangulator.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    },
+    "cranii-pharma-safety-radar": {
+      "url": "https://cranii--global-pharma-safety-shortages-radar.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    }
+  }
+}

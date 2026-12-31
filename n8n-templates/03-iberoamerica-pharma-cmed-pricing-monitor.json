@@ -1,0 +1,58 @@
+{
+  "name": "Cranii — Ibero-America Pharma Registry & BR CMED Pricing Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Ibero-America Pharma Registry & CMED Pricing\n1. Attach your **Apify Bearer Token** to the HTTP Request node.\n2. Edit `searchTerm` (e.g., `metformina`, `losartan`, `insulina`).\n3. Normalizes Colombia INVIMA, Brazil ANVISA + CMED ceiling prices (`PF 0%`, `PMC 0%`), Spain AEMPS CIMA, and Peru institutional data.\n\nZero WHOCC ATC/DDD · Zero PII.\nDocs: https://cranii.app/actors/latam-pharma-regulatory-api/",
+        "height": 220,
+        "width": 380
+      },
+      "id": "sticky-latam",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 140]
+    },
+    {
+      "parameters": {},
+      "id": "manual-start",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/cranii~latam-pharma-regulatory-unified/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"searchTerm\": \"metformina\",\n  \"sources\": [\n    \"CO_INVIMA_VIGENTES\",\n    \"CO_INVIMA_VENCIDOS\",\n    \"BR_ANVISA_CMED_PRICES\",\n    \"ES_AEMPS_CIMA\",\n    \"PE_PERU_FULL\"\n  ],\n  \"maxResultsPerSource\": 5\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "http-cranii-latam",
+      "name": "Search CO BR ES PE Registries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json: r }) => ({ json: {\n  country: r.country,\n  agency: r.agency,\n  feed: r.sourceFeed,\n  code: r.registrationOrCode,\n  product: r.productName,\n  activeIngredient: r.activeIngredient,\n  status: r.status,\n  summary: r.summary,\n  sourceUrl: r.sourceUrl\n}}));"
+      },
+      "id": "code-flat",
+      "name": "Flatten for Sheets / CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 420]
+    }
+  ],
+  "connections": {
+    "Run Manually": { "main": [[{ "node": "Search CO BR ES PE Registries", "type": "main", "index": 0 }]] },
+    "Search CO BR ES PE Registries": { "main": [[{ "node": "Flatten for Sheets / CSV", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}

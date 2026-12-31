@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "app.cranii/clinical-guidelines",
+  "title": "Cranii Clinical Guidelines, Trials, RxNorm & FDA Safety",
+  "description": "Triangulate Europe PMC, PubMed, CT.gov v2, EU CTIS, NIH RxNorm, and openFDA labels/recalls/FAERS.",
+  "websiteUrl": "https://cranii.app/actors/clinical-guidelines-mcp/",
+  "repository": {
+    "url": "https://github.com/sebastgm35010/cranii-health-mcp",
+    "source": "github"
+  },
+  "version": "0.2.1",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://cranii--global-clinical-guidelines-triangulator.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify Bearer token: Bearer <APIFY_TOKEN>",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
