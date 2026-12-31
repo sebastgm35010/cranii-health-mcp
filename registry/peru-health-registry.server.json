@@ -1,5 +1,5 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.cranii/peru-health-registry",
   "title": "Cranii Peru Open-Health Full Registry & Diff API",
   "description": "Query 36,388 RENIPRESS IPRESS, 1,727 diffs, TEDEF k>=10, and 34,130 CENARES rows (zero PII).",

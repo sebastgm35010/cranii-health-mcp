@@ -1,5 +1,5 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.cranii/clinical-guidelines",
   "title": "Cranii Clinical Guidelines, Trials, RxNorm & FDA Safety",
   "description": "Triangulate Europe PMC, PubMed, CT.gov v2, EU CTIS, NIH RxNorm, and openFDA labels/recalls/FAERS.",

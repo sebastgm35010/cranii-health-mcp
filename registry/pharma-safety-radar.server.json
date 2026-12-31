@@ -1,5 +1,5 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.cranii/pharma-safety-radar",
   "title": "Cranii 5-Agency Drug Shortages & Safety Radar",
   "description": "Normalized alerts across US FDA, EU EMA, UK MHRA, Health Canada live RSS, and Spain AEMPS.",

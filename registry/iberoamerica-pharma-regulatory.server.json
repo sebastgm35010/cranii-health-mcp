@@ -1,5 +1,5 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.cranii/iberoamerica-pharma-regulatory",
   "title": "Cranii Ibero-America Pharma Regulatory & Pricing API",
   "description": "Unified CO INVIMA, BR ANVISA/CMED prices, ES AEMPS CIMA, and Peru health registries.",
